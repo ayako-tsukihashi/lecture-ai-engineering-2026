@@ -5,22 +5,93 @@
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
 - STEP 3 の plan の最後の行：
+
+```text
+Plan: 36 to add, 0 to change, 0 to destroy.
+```
+
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
+
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
+
 
 ```
 
 - STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
-- STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
+Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+```
+
+- STEP 4 の `cloudfront_distribution_id`：`E1YC751W6VXWL7`
+
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：`HTTP/2 401`
+
+- STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
+```
+2026-12-06T04:58:52.906000+00:00 2026/12/06/[$LATEST]5faa849f49064decb16243e598dc1945 Using model: us.amazon.nova-lite-v1:0
+2026-12-06T04:58:56.939000+00:00 2026/12/06/[$LATEST]5faa849f49064decb16243e598dc1945 Bedrock response: {"output": {"message": {"content": [{"text": "AIとは人工知能（Artificial Intelligence）の略称です。人工知能とは、コンピュータやロボットなどの機械が人間に類似した知的機能を持つようにする技術や研究分野を指します。AIは、以下のような能力や機能を含むことが多いです：\n\n1. **機械学習**：データからパターンを学習し、それに基づいて予測や分類を行う能力。\n2. **自然言語処理**：人間の言語を理解し、生成する能力。\n3. **知識表現**：情報を体系化し、推論を行う能力。\n4. **感覚処理**：カメラやマイクなどのセンサーを通じて得られたデータを解析する能力。\n5. **計画と行動**：目標を達成するために計画を立て、行動を実行する能力。\n\nAIはさまざまな分野で応用されており、以下のような例が挙げられます：\n\n- **医療**：画像診断、薬物発見、個別化医療などの分野でAIが活用されています。\n- **金融**：詐欺検出、自動取引、リスク評価などの分野でAIが使用されています。\n- **交通**：自動運転車、交通管理システムなど、AIが交通の効率化に貢献しています。\n- **エンターテインメント**：レコメンデーションシステム、ゲーム内のAIキャラクターなど、エンターテインメント分野でもAIが活躍しています。\n\nAIは急速に進化しており、今後もさらなる発展が期待されています。ただし、AIの普及に伴い、倫理的・社会的課題も議論されています。これらの課題を適切に解決することが重要です。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 2, "outputTokens": 378, "totalTokens": 380, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-06T04:58:56.947000+00:00 2026/12/06/[$LATEST]5faa849f49064decb16243e598dc1945 REPORT RequestId: 43287a2e-9fcc-471a-8e5e-f144208bfc24  Duration: 5808.77 ms    Billed Duration: 6138 ms        Memory Size: 128 MB     Max Memory Used: 92 MB        Init Duration: 328.94 ms
+2026-12-06T05:00:11.806000+00:00 2026/12/06/[$LATEST]5faa849f49064decb16243e598dc1945 Using model: us.amazon.nova-lite-v1:0
+2026-12-06T05:00:13.176000+00:00 2026/12/06/[$LATEST]5faa849f49064decb16243e598dc1945 Bedrock response: {"output": {"message": {"content": [{"text": "AI（人工知能）は、人間の知能を模倣したり、人間が行う複雑なタスクを自動化したりするコンピューターシステムのことです。AIは、機械学習、深層学習、自然言語処理、コンピュータービジョンなどの技術を使用して、データを分析し、パターンを認識し、意思決定を行います。AIは、チャットボット、音声認識、画像認識、自動運転車、医療診断システムなどの多くのアプリケーションで使用されています。AIは、データを学習し、それに基づいて行動を改善する能力を持っており、人間の介入を最小限に抑えたり、完全に自動化されたシステムを実現したりすることができます。ただし、AIには限界もあり、人間の感情や創造性、直感を完全に再現することはまだできません。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 5, "outputTokens": 190, "totalTokens": 195, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-06T05:00:13.187000+00:00 2026/12/06/[$LATEST]5faa849f49064decb16243e598dc1945 REPORT RequestId: fb1c5f0b-7ba5-47fe-ae38-c8771cb9e55c  Duration: 1399.11 ms    Billed Duration: 1400 ms        Memory Size: 128 MB     Max Memory Used: 92 MB
 
 ```
 
 - 気づき・疑問：
+
+Terraformのplanでは、36件のリソースが新規作成され、変更・削除はないことを確認した。applyの結果も36件の作成であり、作成件数はplanと一致していた。適用前に変更内容を確認し、適用後に実行結果と照合する流れを理解した。
+
+認証情報を付けずにAPIへアクセスすると、HTTP 401が返ることを確認した。一方、LambdaのログにはAmazon Nova Liteによる回答が記録されていた。モデルから応答を得られることに加え、未認証のアクセスが拒否されることも確認する必要があると理解した。
+
+CloudWatch Logsから、使用モデル、入出力トークン数、Lambdaの実行時間を確認できた。Lambdaの実行時間（Duration）は約5.81秒と約1.40秒であったが、出力トークン数も378と190で異なっていた。今回の結果だけでは時間差の原因を特定できないため、性能を比較する際には、質問などの条件をそろえて複数回計測する必要があると考えた。
 
 ## 宿題
 
